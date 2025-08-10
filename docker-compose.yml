@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  robo-advisor:
+    build: .
+    container_name: robo-advisor
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ./portfolio.db:/root/portfolio.db
+    environment:
+      - DB_PATH=/root/portfolio.db
+    command: ["./main", "-mode=api"]
+    restart: unless-stopped
+
+  robo-advisor-tui:
+    build: .
+    container_name: robo-advisor-tui
+    volumes:
+      - ./data:/data
+      - ./portfolio.db:/root/portfolio.db
+    environment:
+      - DB_PATH=/root/portfolio.db
+    command: ["./main", "-mode=tui"]
+    stdin_open: true
+    tty: true
+    profiles:
+      - tui
+
+volumes:
+  data:
+    driver: local
